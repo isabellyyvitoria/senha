@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chave Forte — Gerador e analisador de senhas</title>
+<meta name="description" content="Gere senhas fortes e frases-senha e analise a força de uma senha, tudo localmente no navegador. Nada é armazenado nem enviado.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <span class="marca-icone" aria-hidden="true">🔑</span>
+    <div>
+      <h1>Chave Forte</h1>
+      <p>Gerador e analisador de senhas — tudo no seu navegador</p>
+    </div>
+  </div>
+  <button id="botao-tema" class="botao-secundario" type="button">Tema claro/escuro</button>
+</header>
+
+<main>
+  <p class="privacidade"><strong>Privacidade:</strong> nenhuma senha é armazenada, enviada ou registrada. A geração usa a aleatoriedade segura do navegador (Web Crypto) e a análise acontece só nesta página. Feche a aba e nada fica salvo.</p>
+
+  <section class="cartao" aria-labelledby="titulo-gerador">
+    <h2 id="titulo-gerador">Gerar senha forte</h2>
+    <div class="abas" role="tablist" aria-label="Tipo de geração">
+      <button id="aba-senha" role="tab" aria-selected="true" type="button">Senha aleatória</button>
+      <button id="aba-frase" role="tab" aria-selected="false" type="button">Frase-senha</button>
+    </div>
+
+    <div id="opcoes-senha">
+      <label class="controle">Comprimento: <strong id="comprimento-valor">16</strong> caracteres
+        <input id="comprimento" type="range" min="8" max="64" value="16">
+      </label>
+      <div class="grade-opcoes">
+        <label><input id="opt-minusculas" type="checkbox" checked> Letras minúsculas (a–z)</label>
+        <label><input id="opt-maiusculas" type="checkbox" checked> Letras maiúsculas (A–Z)</label>
+        <label><input id="opt-numeros" type="checkbox" checked> Números (0–9)</label>
+        <label><input id="opt-simbolos" type="checkbox" checked> Símbolos (!@#$…)</label>
+        <label><input id="opt-ambiguos" type="checkbox"> Evitar caracteres ambíguos (I, l, 1, O, 0)</label>
+      </div>
+    </div>
+
+    <div id="opcoes-frase" hidden>
+      <label class="controle">Palavras: <strong id="palavras-valor">5</strong>
+        <input id="palavras" type="range" min="3" max="10" value="5">
+      </label>
+      <div class="grade-opcoes">
+        <label>Separador
+          <select id="separador">
+            <option value="-" selected>hífen (-)</option>
+            <option value=".">ponto (.)</option>
+            <option value="_">underline (_)</option>
+            <option value=" ">espaço</option>
+          </select>
+        </label>
+        <label><input id="opt-capitalizar" type="checkbox" checked> Capitalizar palavras</label>
+        <label><input id="opt-numero-frase" type="checkbox" checked> Adicionar número</label>
+        <label><input id="opt-simbolo-frase" type="checkbox"> Adicionar símbolo</label>
+      </div>
+      <p class="nota">Frases-senha são mais fáceis de lembrar e digitar, mantendo boa entropia com palavras suficientes.</p>
+    </div>
+
+    <div class="linha-acoes">
+      <label>Quantidade
+        <input id="quantidade" type="number" min="1" max="20" value="5">
+      </label>
+      <button id="botao-gerar" class="botao-primario" type="button">Gerar novas</button>
+      <button id="botao-visibilidade" class="botao-secundario" type="button">Ocultar</button>
+    </div>
+    <p id="aviso-gerador" class="aviso" role="alert"></p>
+    <ul id="lista-geradas" class="lista-geradas"></ul>
+
+    <div class="entropia">
+      <p>Entropia estimada: <strong id="entropia-valor">—</strong> · <span id="entropia-nivel">—</span></p>
+      <div class="barra" aria-hidden="true"><div id="barra-entropia"></div></div>
+      <h3>Tempo estimado para quebrar por força bruta</h3>
+      <ul id="cenarios" class="cenarios"></ul>
+      <p class="nota">Estimativa matemática (metade das combinações), não garantia: depende de como o serviço guarda a senha e dos limites que ele impõe.</p>
+    </div>
+  </section>
+
+  <section class="cartao" aria-labelledby="titulo-analisador">
+    <h2 id="titulo-analisador">Analisar uma senha</h2>
+    <p class="nota">Digite ou cole uma senha para ver a força estimada e os padrões fracos. Ela não sai desta página e não fica salva — use “Limpar” ao terminar. Não cole senhas reais em computadores de outras pessoas.</p>
+    <div class="linha-analise">
+      <input id="campo-analise" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite a senha para analisar" aria-label="Senha para analisar">
+      <button id="botao-mostrar-analise" class="botao-secundario" type="button">Mostrar</button>
+      <button id="botao-limpar-analise" class="botao-secundario" type="button">Limpar</button>
+    </div>
+    <div class="resultado-analise">
+      <p>Pontuação: <strong id="pontos">—</strong> · <span id="nivel-analise">—</span> · Entropia: <span id="entropia-analise">—</span></p>
+      <div class="barra" aria-hidden="true"><div id="barra-analise"></div></div>
+      <ul id="lista-analise" class="lista-analise"></ul>
+    </div>
+  </section>
+
+  <section class="cartao" aria-labelledby="titulo-regras">
+    <h2 id="titulo-regras">Regras que realmente protegem</h2>
+    <div class="grade-regras">
+      <p><strong>Comprimento manda.</strong> Cada caractere a mais multiplica as combinações; 16+ caracteres é um ótimo alvo.</p>
+      <p><strong>Uma senha por serviço.</strong> Se um site vazar, os outros continuam protegidos. Reutilizar é o erro mais perigoso.</p>
+      <p><strong>Use gerenciador de senhas.</strong> Ele guarda senhas longas e únicas para você só lembrar de uma principal.</p>
+      <p><strong>Ative verificação em duas etapas.</strong> Mesmo com a senha, o invasor precisa do segundo fator.</p>
+      <p><strong>Nada de dado pessoal.</strong> Nome, aniversário, time e cidade são as primeiras tentativas de quem conhece você.</p>
+      <p><strong>Frase-senha vale.</strong> Várias palavras aleatórias juntas são fortes e mais fáceis de lembrar que símbolos soltos.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Isabelly Santos</strong> · Técnica em Redes de Computadores e fundadora do TIABC Vagas</p>
+  <nav aria-label="Perfis da desenvolvedora">
+    <a href="https://www.linkedin.com/in/isabellysvantos" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/isabellyyvitoria" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
